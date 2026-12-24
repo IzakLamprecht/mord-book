@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/mord-book/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/mord-book/ikone/ikoon.svg">
+<link rel="apple-touch-icon" href="/mord-book/ikone/apple-touch-icon.png">
+<link rel="manifest" href="/mord-book/manifest.webmanifest">
+<meta name="theme-color" content="#1E4D2B">
+<meta name="apple-mobile-web-app-title" content="Mord Book">
 <title>Mord Book</title>
 <style>
   body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f4; color: #222; line-height: 1.6; }
@@ -14,14 +20,26 @@
   h2 { color: #1E4D2B; margin-top: 0; }
   a { color: #1E4D2B; }
   footer { text-align: center; color: #888; font-size: 13px; padding: 20px; }
+  .knop { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.6); padding: 9px 16px; border-radius: 8px; font-size: 15px; margin: 4px; cursor: pointer; font-family: inherit; }
+  .knop:hover { background: rgba(255,255,255,.12); }
+  .hulp { background: #fff; color: #222; max-width: 460px; margin: 14px auto 0; padding: 14px 18px; border-radius: 10px; text-align: left; font-size: 15px; }
+  .hulp b { color: #1E4D2B; }
+  .hulp kbd { background: #eef2ee; border: 1px solid #cfd8cf; border-radius: 4px; padding: 1px 6px; font-family: inherit; }
+  .hulp a { font-weight: bold; }
 </style>
 </head>
 <body>
 <header>
+  <img src="ikone/ikoon.svg" alt="" width="84" height="84" style="display:block;margin:0 auto 10px">
   <h1>Mord Book</h1>
   <p>Wat om te doen as ek sterf</p>
   <p style="margin-top:22px"><a href="teken-in/" style="background:#fff;color:#1E4D2B;padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:18px;display:inline-block">Teken in</a></p>
   <p style="font-size:13px;opacity:.8">Met jou eie Google-rekening</p>
+  <p style="margin-top:18px">
+    <button type="button" id="gunsteling" class="knop">&#11088; Voeg by gunstelinge</button>
+    <button type="button" id="lessenaar" class="knop">&#128421; Sit op my lessenaar</button>
+  </p>
+  <div id="hulp" class="hulp" hidden></div>
 </header>
 <main>
   <section style="border-left:6px solid #1E4D2B">
@@ -52,5 +70,47 @@
   </section>
 </main>
 <footer>Mord Book</footer>
+<script>
+(function () {
+  var ua = navigator.userAgent;
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /Android/.test(ua);
+  var mac = /Mac/.test(navigator.platform) && !ios;
+  var windows = /Win/.test(navigator.platform);
+  var installeer = null;
+  var hulp = document.getElementById('hulp');
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/mord-book/sw.js').catch(function () {});
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installeer = e; });
+  window.addEventListener('appinstalled', function () { wys('<b>Klaar!</b> Mord Book is nou op jou lessenaar en in jou programme-lys.'); });
+  if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+    document.getElementById('lessenaar').hidden = true;
+  }
+
+  function wys(html) { hulp.innerHTML = html; hulp.hidden = false; }
+
+  document.getElementById('gunsteling').onclick = function () {
+    if (ios) wys('<b>Op jou iPhone of iPad:</b> tik op die deel-knoppie (vierkant met pyltjie) onderaan, en dan op <b>Add Bookmark</b> of <b>Add to Favourites</b>.');
+    else if (android) wys('<b>Op jou Android-foon:</b> tik op <b>&#8942;</b> regs bo, en dan op die ster &#9734;.');
+    else wys('Druk <kbd>' + (mac ? '&#8984; Cmd' : 'Ctrl') + '</kbd> + <kbd>D</kbd> en klik <b>Done</b>. Kies die gids <b>Bookmarks bar</b> (Gunstelingebalk) sodat dit bo-aan staan.<br><br>' +
+      'Sien jy nie die balk bo-aan nie? Druk <kbd>' + (mac ? '&#8984; Cmd' : 'Ctrl') + '</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> om dit aan te skakel.');
+  };
+
+  document.getElementById('lessenaar').onclick = function () {
+    if (installeer) {
+      installeer.prompt();
+      installeer.userChoice.then(function (k) { if (k.outcome !== 'accepted') wys('Geen probleem nie. Klik weer as jy van plan verander.'); installeer = null; });
+      return;
+    }
+    if (ios) wys('<b>Op jou iPhone of iPad (in Safari):</b> tik op die deel-knoppie (vierkant met pyltjie) en dan op <b>Add to Home Screen</b>. Die Mord Book-ikoon verskyn tussen jou apps.');
+    else if (android) wys('<b>Op jou Android-foon:</b> tik op <b>&#8942;</b> regs bo, en dan op <b>Add to Home screen</b> of <b>Install app</b>.');
+    else if (windows) wys('<a href="Mord%20Book.url" download="Mord Book.url">Laai die lessenaar-kortpad af</a> en sleep die lêer <b>Mord Book</b> uit jou Downloads-gids na jou lessenaar.<br><br>' +
+      'Of maak hierdie bladsy oop in <b>Chrome</b> of <b>Edge</b> en klik weer: dan word Mord Book as app geïnstalleer, met sy eie ikoon.');
+    else if (mac) wys('Maak hierdie bladsy oop in <b>Chrome</b> of <b>Edge</b> en klik weer: dan word Mord Book as app geïnstalleer, met sy eie ikoon in Launchpad.<br><br>' +
+      'In <b>Safari</b>: kies <b>File &gt; Add to Dock</b>.');
+    else wys('Maak hierdie bladsy oop in <b>Chrome</b> of <b>Edge</b> en klik weer om Mord Book as app te installeer.');
+  };
+})();
+</script>
 </body>
 </html>
